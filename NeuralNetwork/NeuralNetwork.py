@@ -1,3 +1,6 @@
+import numpy as np
+from .Layers import Input, Dense, Softmax
+
 class NeuralNetwork:
     def __init__(self, 
                  optimizer=None,
@@ -20,25 +23,44 @@ class SequentialModel(NeuralNetwork):
         self._layers = layers
         
 
-    def fit(self, train=None, val=None, batch=None):
-        self.forward_propagation(train)
+    def fit(self, train=None, val=None, batch=None, epoch=None):
+        for e in range(epoch):
+            for i, t in enumerate(train):
+                print(e, i)
+                self.forward_propagation(t)
+                self.backward_propagation()
             
 
 
-    def forward_propagation(self, data):
+    def forward_propagation(self, train):
+        data = train
+        prev_layer=None
         for i, layer in enumerate(self._layers):
-            if i==0 or i==len(self._layers)-1:
-                data = layer.run(data)
-            else:
-                layer_weights = layer.get_weights()
-                layer_biases = layer.get_biases()
+            
+            layer_type = type(layer)
 
-                for pair in zip(layer_weights, layer_biases):
-                    print(pair)
+            if layer_type is Input:
+                data = layer.run(data).flatten()
+            elif  layer_type is Softmax:
+                data = layer.run(data)
+                print(data[np.argmax(data)])
+            else:
+                if layer.weights is None:
+                    layer.set_weights(prev_layer.get_layer_size())
+                layer_weights = layer.weights
+                layer_biases = layer.biases
+                data = np.reshape(data, np.prod(data.shape))
+                data = np.dot(data, layer_weights) + layer_biases
+            
+            prev_layer = layer
+            
+
+    def backward_propagation(self):
+        pass
+
 
     def display(self):
         for layer in self.layers:
             layer.display()
-
     
     

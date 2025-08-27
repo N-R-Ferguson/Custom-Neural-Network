@@ -4,9 +4,9 @@ import numpy as np
 
 
 model = SequentialModel([
-    Input(input_shape=(28,28,1)),
-    Dense(n_neurons=128, layer_name="Dense 1"),
-    Dense(n_neurons=128, layer_name="Dense 2"),
+    Input(input_shape=(28,28,1), layer_name="Input Layer"),
+    Dense(n_neurons=4, layer_name="Dense 1"),
+    Dense(n_neurons=5, layer_name="Dense 2"),
     Softmax(n_neurons=5)
 ])
 
@@ -17,8 +17,11 @@ model.compile(
 )
 
 # model.display()
+one = np.random.rand(np.prod((256,256,1)))
+two = data = np.random.rand(np.prod((256,256,1)))
+data = np.vstack((one,two))
+# X_train = np.reshape(data, (28,28,1))
+y_train = [1]
 
-train = np.zeros((28,28,1), dtype=np.int32)
-print(train.shape)
-model.fit(train=train.copy())
+model.fit(train=data.copy(), epoch=100)
 
